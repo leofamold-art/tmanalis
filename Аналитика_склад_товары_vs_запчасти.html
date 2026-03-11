@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Аналитика склада Depozit Moldclima — Товары vs Запчасти</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    line-height: 1.6;
+    padding: 32px;
+  }
+  
+  .container { max-width: 1100px; margin: 0 auto; }
+  
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+  
+  .subtitle {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+  
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  
+  .kpi-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  
+  .kpi-sub {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+  
+  .kpi-accent { color: #dc2626; }
+  .kpi-green { color: #059669; }
+  .kpi-blue { color: #2563eb; }
+  
+  .section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #1a1a2e;
+  }
+  
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: #374151;
+  }
+  
+  p { margin-bottom: 12px; font-size: 14px; color: #374151; }
+  
+  .highlight {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  
+  .conclusion-box {
+    background: #ecfdf5;
+    border-left: 4px solid #059669;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  
+  .danger-box {
+    background: #fef2f2;
+    border-left: 4px solid #dc2626;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  
+  th {
+    background: #f9fafb;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b7280;
+    border-bottom: 2px solid #e5e7eb;
+  }
+  
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+  }
+  
+  tr:hover { background: #f9fafb; }
+  
+  .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+  
+  .bar-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  
+  .bar-label { font-size: 12px; min-width: 140px; color: #374151; }
+  .bar-value { font-size: 12px; min-width: 60px; text-align: right; font-weight: 600; color: #1a1a2e; }
+  
+  .bar-bg {
+    flex: 1;
+    height: 22px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  
+  .tag-red { background: #fef2f2; color: #dc2626; }
+  .tag-green { background: #ecfdf5; color: #059669; }
+  .tag-yellow { background: #fef3c7; color: #b45309; }
+  .tag-blue { background: #eff6ff; color: #2563eb; }
+  
+  @media print {
+    body { padding: 16px; background: #fff; }
+    .section { box-shadow: none; border: 1px solid #e5e7eb; }
+    .kpi-card { box-shadow: none; border: 1px solid #e5e7eb; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>📊 Аналитика склада Depozit Moldclima</h1>
+<p class="subtitle">Сравнительный анализ товаров и запчастей • Склад: Depozit Moldclima, Uzinelor, 104 • Дата: 11.03.2026</p>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Всего позиций (SKU)</div>
+    <div class="kpi-value">440</div>
+    <div class="kpi-sub">65 товаров + 375 запчастей</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Всего единиц на складе</div>
+    <div class="kpi-value">5 027</div>
+    <div class="kpi-sub">3 211 товары / 1 816 запчасти</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Общая себестоимость</div>
+    <div class="kpi-value kpi-blue">8.0 млн</div>
+    <div class="kpi-sub">MDL с НДС</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Доля запчастей в стоимости</div>
+    <div class="kpi-value kpi-green">2.0%</div>
+    <div class="kpi-sub">157 813 MDL из 8 000 835 MDL</div>
+  </div>
+</div>
+
+<!-- SECTION 1: MAIN FINDING -->
+<div class="section">
+  <h2>🎯 Главный вывод: аргумент «слишком много» не подтверждается</h2>
+  
+  <div class="danger-box">
+    <strong>Позиция кладовщиков:</strong> «Запчастей слишком много, инвентаризацию провести невозможно»
+  </div>
+  
+  <div class="conclusion-box">
+    <strong>Фактические данные показывают обратное:</strong><br>
+    • <strong>375 уникальных SKU</strong> запчастей — это вполне управляемый объём для инвентаризации<br>
+    • <strong>1 816 физических единиц</strong> — в среднем 4.8 шт на позицию, медиана всего 2 шт<br>
+    • <strong>59% позиций (223 SKU)</strong> имеют остаток ≤ 2 шт — буквально пересчитать по пальцам<br>
+    • <strong>81% позиций (303 SKU)</strong> имеют остаток ≤ 5 шт<br>
+    • Всего <strong>2 позиции</strong> имеют остаток более 50 шт (гусак — 219 шт, переходники — 80 шт, запасные детали м² — 80 шт)
+  </div>
+  
+  <p>Для сравнения: сеть магазинов Telemarket оперирует тысячами SKU в розничной продаже. Инвентаризация 375 позиций, из которых большинство лежит по 1-5 штук — это задача на <strong>1-2 рабочих дня для двух человек</strong>.</p>
+</div>
+
+<!-- SECTION 2: STRUCTURE -->
+<div class="section">
+  <h2>📦 Структура склада: товары vs запчасти</h2>
+  
+  <div class="two-col">
+    <div>
+      <h3>По количеству SKU</h3>
+      <div class="bar-container">
+        <span class="bar-label">Товары (65)</span>
+        <div class="bar-bg"><div class="bar-fill" style="width: 14.8%; background: #2563eb;"></div></div>
+        <span class="bar-value">14.8%</span>
+      </div>
+      <div class="bar-container">
+        <span class="bar-label">Запчасти (375)</span>
+        <div class="bar-bg"><div class="bar-fill" style="width: 85.2%; background: #f59e0b;"></div></div>
+        <span class="bar-value">85.2%</span>
+      </div>
+    </div>
+    <div>
+      <h3>По себестоимости (MDL)</h3>
+      <div class="bar-container">
+        <span class="bar-label">Товары</span>
+        <div class="bar-bg"><div class="bar-fill" style="width: 98%; background: #2563eb;"></div></div>
+        <span class="bar-value">98.0%</span>
+      </div>
+      <div class="bar-container">
+        <span class="bar-label">Запчасти</span>
+        <div class="bar-bg"><div class="bar-fill" style="width: 2%; background: #f59e0b;"></div></div>
+        <span class="bar-value">2.0%</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="highlight">
+    <strong>Ключевой парадокс:</strong> запчасти составляют 85% от количества SKU, но всего 2% от себестоимости. Это означает, что запчасти — это множество мелких позиций с очень малой стоимостью каждой единицы. Именно это создаёт иллюзию «огромного объёма», хотя физически пересчитать их проще, чем 100 кондиционеров.
+  </div>
+</div>
+
+<!-- SECTION 3: SPARE PARTS CATEGORIES -->
+<div class="section">
+  <h2>🔧 Запчасти по категориям</h2>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>Категория</th>
+        <th class="num-col">SKU</th>
+        <th class="num-col">Кол-во, шт</th>
+        <th class="num-col">Себестоимость, MDL</th>
+        <th class="num-col">Ср. цена/шт</th>
+        <th>Сложность пересчёта</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Платы и электроника</td>
+        <td class="num-col">60</td>
+        <td class="num-col">214</td>
+        <td class="num-col">37 717</td>
+        <td class="num-col">176</td>
+        <td><span class="tag tag-green">Легко</span> по 3-4 шт</td>
+      </tr>
+      <tr>
+        <td>Компрессоры</td>
+        <td class="num-col">15</td>
+        <td class="num-col">30</td>
+        <td class="num-col">30 600</td>
+        <td class="num-col">1 020</td>
+        <td><span class="tag tag-green">Легко</span> по 1-4 шт, крупные</td>
+      </tr>
+      <tr>
+        <td>Моторы и двигатели</td>
+        <td class="num-col">48</td>
+        <td class="num-col">145</td>
+        <td class="num-col">15 616</td>
+        <td class="num-col">108</td>
+        <td><span class="tag tag-yellow">Средне</span> по 1-8 шт</td>
+      </tr>
+      <tr>
+        <td>Вентиляторы и лопасти</td>
+        <td class="num-col">51</td>
+        <td class="num-col">153</td>
+        <td class="num-col">13 567</td>
+        <td class="num-col">89</td>
+        <td><span class="tag tag-yellow">Средне</span> по 1-11 шт</td>
+      </tr>
+      <tr>
+        <td>Клапаны</td>
+        <td class="num-col">61</td>
+        <td class="num-col">128</td>
+        <td class="num-col">13 220</td>
+        <td class="num-col">103</td>
+        <td><span class="tag tag-yellow">Средне</span> по 1-5 шт</td>
+      </tr>
+      <tr>
+        <td>Пульты управления</td>
+        <td class="num-col">18</td>
+        <td class="num-col">172</td>
+        <td class="num-col">11 133</td>
+        <td class="num-col">65</td>
+        <td><span class="tag tag-yellow">Средне</span> по 1-20 шт</td>
+      </tr>
+      <tr>
+        <td>Нагрев. элементы / аноды</td>
+        <td class="num-col">7</td>
+        <td class="num-col">124</td>
+        <td class="num-col">7 454</td>
+        <td class="num-col">60</td>
+        <td><span class="tag tag-green">Легко</span> компактные</td>
+      </tr>
+      <tr>
+        <td>Датчики и сенсоры</td>
+        <td class="num-col">37</td>
+        <td class="num-col">128</td>
+        <td class="num-col">6 376</td>
+        <td class="num-col">50</td>
+        <td><span class="tag tag-yellow">Средне</span> мелкие</td>
+      </tr>
+      <tr>
+        <td>Узлы и модули</td>
+        <td class="num-col">13</td>
+        <td class="num-col">39</td>
+        <td class="num-col">5 595</td>
+        <td class="num-col">143</td>
+        <td><span class="tag tag-green">Легко</span> по 1-5 шт</td>
+      </tr>
+      <tr>
+        <td>Прочее (гусаки, ролики и т.д.)</td>
+        <td class="num-col">37</td>
+        <td class="num-col">571</td>
+        <td class="num-col">12 594</td>
+        <td class="num-col">22</td>
+        <td><span class="tag tag-red">Труднее</span> россыпь</td>
+      </tr>
+      <tr>
+        <td>Остальное (проводка, корпус, фильтры, теплообменники)</td>
+        <td class="num-col">28</td>
+        <td class="num-col">112</td>
+        <td class="num-col">3 941</td>
+        <td class="num-col">35</td>
+        <td><span class="tag tag-green">Легко</span></td>
+      </tr>
+      <tr style="font-weight:700; background:#f9fafb;">
+        <td>ИТОГО запчасти</td>
+        <td class="num-col">375</td>
+        <td class="num-col">1 816</td>
+        <td class="num-col">157 813</td>
+        <td class="num-col">87</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 4: QTY DISTRIBUTION -->
+<div class="section">
+  <h2>📊 Распределение запчастей по количеству на складе</h2>
+  
+  <p>Абсолютное большинство запчастей лежит в количестве 1-2 штуки. Пересчёт одной такой позиции занимает <strong>10-15 секунд</strong>.</p>
+  
+  <div class="bar-container">
+    <span class="bar-label">1 шт (147 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 39.2%; background: #059669;"></div></div>
+    <span class="bar-value">39%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">2 шт (76 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 20.3%; background: #10b981;"></div></div>
+    <span class="bar-value">20%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">3-5 шт (80 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 21.3%; background: #34d399;"></div></div>
+    <span class="bar-value">21%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">6-10 шт (40 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 10.7%; background: #f59e0b;"></div></div>
+    <span class="bar-value">11%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">11-20 шт (22 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 5.9%; background: #f97316;"></div></div>
+    <span class="bar-value">6%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">21-50 шт (8 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 2.1%; background: #ef4444;"></div></div>
+    <span class="bar-value">2%</span>
+  </div>
+  <div class="bar-container">
+    <span class="bar-label">50+ шт (2 SKU)</span>
+    <div class="bar-bg"><div class="bar-fill" style="width: 0.5%; background: #dc2626;"></div></div>
+    <span class="bar-value">1%</span>
+  </div>
+  
+  <div class="highlight">
+    <strong>80% всех позиций запчастей</strong> (303 из 375) имеют остаток ≤ 5 шт. Это 303 позиции × ~15 сек = <strong>~75 минут</strong> чистого пересчёта. Оставшиеся 72 позиции с бо́льшим количеством потребуют ещё ~2-3 часа. Итого: <strong>полная инвентаризация запчастей = 1 рабочий день</strong>.
+  </div>
+</div>
+
+<!-- SECTION 5: TOP 20 -->
+<div class="section">
+  <h2>💰 ТОП-20 самых дорогих запчастей (по общей себестоимости)</h2>
+  <p>Эти 20 позиций составляют <strong>~43%</strong> стоимости всех запчастей. Контроль этих позиций — первый приоритет.</p>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Наименование</th>
+        <th class="num-col">Кол-во</th>
+        <th class="num-col">Ср. цена</th>
+        <th class="num-col">Себест-ть</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Компрессор HYAC-24CHSD/TP51</td><td class="num-col">4</td><td class="num-col">2 096</td><td class="num-col">8 385</td></tr>
+      <tr><td>2</td><td>Компрессор HYAC-18CHSD/TP51</td><td class="num-col">4</td><td class="num-col">1 429</td><td class="num-col">5 715</td></tr>
+      <tr><td>3</td><td>Гусак гибкий для водонагревателя Hyundai</td><td class="num-col">219</td><td class="num-col">25</td><td class="num-col">5 576</td></tr>
+      <tr><td>4</td><td>Плата управления HYAC-24CHSD/TP51</td><td class="num-col">8</td><td class="num-col">580</td><td class="num-col">4 638</td></tr>
+      <tr><td>5</td><td>Компрессор HYAC-09CHSD/TP51</td><td class="num-col">3</td><td class="num-col">1 356</td><td class="num-col">4 069</td></tr>
+      <tr><td>6</td><td>Компрессор HYAC-12CHSD/TP51</td><td class="num-col">3</td><td class="num-col">1 331</td><td class="num-col">3 992</td></tr>
+      <tr><td>7</td><td>Плата управления HYAC-12CHSD/TP51</td><td class="num-col">6</td><td class="num-col">568</td><td class="num-col">3 410</td></tr>
+      <tr><td>8</td><td>Плата управления с аксессуарами</td><td class="num-col">30</td><td class="num-col">107</td><td class="num-col">3 201</td></tr>
+      <tr><td>9</td><td>Нагревательный элемент 1500W нерж. сталь 316</td><td class="num-col">17</td><td class="num-col">165</td><td class="num-col">2 797</td></tr>
+      <tr><td>10</td><td>Плата управления HYAC-09CHSD/TP51</td><td class="num-col">5</td><td class="num-col">487</td><td class="num-col">2 435</td></tr>
+      <tr><td>11</td><td>Внутренний мотор HYAC-12CHSD/TP51I</td><td class="num-col">3</td><td class="num-col">764</td><td class="num-col">2 293</td></tr>
+      <tr><td>12</td><td>Вентилятор вн. блока HYAC-24CHSD/TP51</td><td class="num-col">10</td><td class="num-col">203</td><td class="num-col">2 029</td></tr>
+      <tr><td>13</td><td>Пульт управления HYAC-18CHSD/TP51</td><td class="num-col">13</td><td class="num-col">144</td><td class="num-col">1 868</td></tr>
+      <tr><td>14</td><td>Медная труба 9mm PE 1/4 SPLIT</td><td class="num-col">50 м</td><td class="num-col">37</td><td class="num-col">1 854</td></tr>
+      <tr><td>15</td><td>Компрессор HYAC-12CHSD/TP21</td><td class="num-col">2</td><td class="num-col">917</td><td class="num-col">1 833</td></tr>
+      <tr><td>16</td><td>Компрессор HYAC-09CHSD/TP21</td><td class="num-col">2</td><td class="num-col">917</td><td class="num-col">1 833</td></tr>
+      <tr><td>17</td><td>Основная плата HYAC-09CHSD/TP51I</td><td class="num-col">7</td><td class="num-col">257</td><td class="num-col">1 796</td></tr>
+      <tr><td>18</td><td>Внутренний вентилятор HYAC-24CHSD/TP51</td><td class="num-col">8</td><td class="num-col">202</td><td class="num-col">1 619</td></tr>
+      <tr><td>19</td><td>Модуль внутр. датчика HYAC-18CHSD/TP51</td><td class="num-col">2</td><td class="num-col">768</td><td class="num-col">1 537</td></tr>
+      <tr><td>20</td><td>Модуль внутр. датчика HYAC-09CHSD/TP51</td><td class="num-col">2</td><td class="num-col">768</td><td class="num-col">1 536</td></tr>
+    </tbody>
+    <tfoot>
+      <tr style="font-weight:700; background:#f9fafb;">
+        <td colspan="4">ТОП-20 ИТОГО</td>
+        <td class="num-col">~68 000</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- SECTION 6: RISKS -->
+<div class="section">
+  <h2>⚠️ Риски отказа от инвентаризации запчастей</h2>
+  
+  <div class="two-col">
+    <div>
+      <h3>Финансовые риски</h3>
+      <p><strong>157 813 MDL</strong> — это неконтролируемый остаток. Без инвентаризации:</p>
+      <p>• Невозможно выявить <strong>недостачи и хищения</strong> — особенно дорогих компрессоров (1 000-2 000 MDL/шт) и плат управления (400-600 MDL/шт)</p>
+      <p>• Невозможно списать <strong>повреждённые или устаревшие</strong> запчасти</p>
+      <p>• Невозможно точно рассчитать <strong>себестоимость</strong> ремонтных работ и гарантийных замен</p>
+    </div>
+    <div>
+      <h3>Операционные риски</h3>
+      <p>• <strong>Простой техники клиентов</strong> из-за «потерянных» на складе запчастей, которые по 1С числятся, но физически отсутствуют</p>
+      <p>• <strong>Дублирование заказов</strong> — заказ запчастей, которые уже есть на складе, но не найдены</p>
+      <p>• <strong>Потеря доверия</strong> к данным в 1С — если учёт запчастей не верифицирован, весь складской учёт под вопросом</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: RECOMMENDATIONS -->
+<div class="section">
+  <h2>✅ Рекомендации: план инвентаризации запчастей</h2>
+  
+  <h3>Вариант 1: Полная инвентаризация (рекомендуется)</h3>
+  <table>
+    <thead><tr><th>Этап</th><th>Что делаем</th><th>Позиции</th><th>Время</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag-red">День 1, утро</span></td><td>Пересчёт дорогих запчастей (себест. > 100 MDL/шт): компрессоры, платы, моторы</td><td>~60 SKU</td><td>2-3 часа</td></tr>
+      <tr><td><span class="tag tag-yellow">День 1, день</span></td><td>Пересчёт средних запчастей (25-100 MDL/шт): вентиляторы, клапаны, пульты</td><td>~130 SKU</td><td>3-4 часа</td></tr>
+      <tr><td><span class="tag tag-green">День 2</span></td><td>Пересчёт мелких запчастей (< 25 MDL/шт): датчики, зажимы, фильтры, прочее</td><td>~185 SKU</td><td>4-5 часов</td></tr>
+    </tbody>
+  </table>
+  
+  <h3>Вариант 2: ABC-инвентаризация (минимальный вариант)</h3>
+  <p>Если полная инвентаризация невозможна прямо сейчас, начать с <strong>категории A</strong>:</p>
+  <table>
+    <thead><tr><th>Категория</th><th>Критерий</th><th>SKU</th><th>% стоимости</th><th>Время</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag-red">A — Обязательно</span></td><td>Себест. > 500 MDL/шт</td><td>~26 SKU</td><td>~30%</td><td>1-2 часа</td></tr>
+      <tr><td><span class="tag tag-yellow">B — Желательно</span></td><td>Себест. 100-500 MDL/шт</td><td>~82 SKU</td><td>~26%</td><td>2-3 часа</td></tr>
+      <tr><td><span class="tag tag-green">C — По возможности</span></td><td>Себест. < 100 MDL/шт</td><td>~267 SKU</td><td>~44%</td><td>4-5 часов</td></tr>
+    </tbody>
+  </table>
+  
+  <div class="conclusion-box">
+    <strong>Минимальное требование:</strong> инвентаризация категории А (26 позиций) займёт <strong>1-2 часа</strong> и покроет ~30% стоимости запчастей. Это <strong>не может быть основанием</strong> для отказа. Если кладовщики отказываются пересчитать 26 позиций — это не вопрос объёма работы, а вопрос дисциплины.
+  </div>
+</div>
+
+<!-- SECTION 8: DISCREPANCIES -->
+<div class="section">
+  <h2>🔍 Расхождения между файлами</h2>
+  
+  <p>Сравнение файла «Остатки климат» (Файл 1 — 60 позиций товаров) и файла «Себестоимость плюс запчасти» (Файл 2 — 440 позиций) выявило:</p>
+  
+  <table>
+    <thead><tr><th>Показатель</th><th>Файл 1 (только товары)</th><th>Файл 2 (товары + запчасти)</th><th>Комментарий</th></tr></thead>
+    <tbody>
+      <tr><td>Кол-во SKU</td><td>60</td><td>440</td><td>+380 позиций запчастей</td></tr>
+      <tr><td>Конвектор HYCV-2000NDF</td><td>616 шт</td><td>626 шт</td><td>Расхождение +10 шт</td></tr>
+      <tr><td>Кондиц. HYAC-12CHSD/TP51I</td><td>111 шт</td><td>110 шт</td><td>Расхождение -1 шт</td></tr>
+      <tr><td>Очиститель HAJIN300KR</td><td>не указан</td><td>есть (без кол-ва)</td><td>Присутствует в Файл 2, нет в Файл 1</td></tr>
+      <tr><td>Завеса BHC-M20W30-PS</td><td>нет</td><td>2 шт, 13 877 MDL</td><td>Есть только в Файл 2</td></tr>
+      <tr><td>Металлич. стойка-витрина</td><td>2 шт</td><td>без кол-ва (только стоимость)</td><td>Расхождение в учёте</td></tr>
+    </tbody>
+  </table>
+  
+  <div class="highlight">
+    <strong>Расхождения в количестве основных товаров</strong> между двумя отчётами из 1С — дополнительный аргумент в пользу инвентаризации. Если данные расходятся даже по основным товарам, что происходит с запчастями, которые никто не проверяет?
+  </div>
+</div>
+
+<!-- FINAL SUMMARY -->
+<div class="section" style="background: linear-gradient(135deg, #1e3a5f 0%, #1a1a2e 100%); color: #fff;">
+  <h2 style="color: #fff;">📋 Итоговая справка для руководства</h2>
+  
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 16px;">
+    На складе Depozit Moldclima числится <strong style="color:#fff">157 813 MDL</strong> запчастей (375 наименований, 1 816 единиц), которые <strong style="color:#fbbf24">не проходят инвентаризацию</strong>.
+  </p>
+  
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 16px;">
+    Аргумент кладовщиков о «слишком большом объёме» не выдерживает критики:
+  </p>
+  
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 6px;">
+    • 59% позиций — по 1-2 штуки, 81% — по 1-5 штук
+  </p>
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 6px;">
+    • Полная инвентаризация: 1.5-2 рабочих дня для 2 человек
+  </p>
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 6px;">
+    • Минимальная инвентаризация (26 дорогих позиций): 1-2 часа
+  </p>
+  <p style="color: #d1d5db; font-size: 15px; margin-bottom: 16px;">
+    • Без инвентаризации — риск неконтролируемых потерь на дорогих компрессорах и платах
+  </p>
+  
+  <p style="color: #fbbf24; font-weight: 600; font-size: 15px;">
+    Рекомендация: провести полную инвентаризацию запчастей в ближайшие 2 недели с привлечением представителя бухгалтерии.
+  </p>
+</div>
+
+</div>
+</body>
+</html>
